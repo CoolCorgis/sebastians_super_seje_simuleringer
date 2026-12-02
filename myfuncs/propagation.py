@@ -10,6 +10,7 @@ def propagate(func: Callable, var: list,N_sim: int,seed :int) -> np.ndarray:
             ("poisson",mean) #(str,float)
             ("constant",value) #(str,float)
             ("empirical", values) #(str,list), values being a list of datapoints to randomly draw from
+            ("uniform", low, high) 
         N_sim: an integer determining the number of simulated data points for all variables
         seed: an integer determining the random number generators seed.
     Returns:
@@ -27,6 +28,9 @@ def propagate(func: Callable, var: list,N_sim: int,seed :int) -> np.ndarray:
             var_arrays.append(np.full(N_sim,i[1]))
         elif i[0]=="empirical": #empirical values distrubution
             var_arrays.append(rng.choice(i[1], size=N_sim, replace=True))
+        elif i[0]=="uniform": #uniform distrubtion with random sampling
+            var_arrays.append(rng.uniform(i[1],i[2],size=N_sim))
+
         else:
             raise ValueError(f"{i[0]} is an Unknown distrubution")
     return func(*var_arrays)
