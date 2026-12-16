@@ -64,6 +64,7 @@ In `standards.py` I have also defined some standard distributions:
   given mean and standard deviation.
 - `Poisson(lam)` draws an integer number of events with mean `lam`.
 - `Uniform(low, high)` draws uniformly between the given bounds.
+- `Boolean(p)` draws a boolean true with probability p
 
 ### propagate
 
