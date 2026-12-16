@@ -9,14 +9,15 @@ class RandomInput:
         """Return a value using the supplied random number generator."""
         raise NotImplementedError("Subclasses must implement sample().") #If the daughterclass under this class does not make a .sample function we will raise an error.
 
-class Model(RandomInput): # By putting `RandomInput` in () we indicate to python that `Model` must follow its blueprint
-                          # This is called "inheritance"; `Model` is now a daugther class of `RandomInput`
-                          #   and we can use `RandomInput` when we type hint it. 
+class Model(RandomInput):
+    """ A Model class so the user can themselves define a distribution for it to use.""" 
     def __init__(self, model: Callable[[np.random.Generator], Any]) -> None:
-        self.model = model # store the function as an attribute
-
+        """ Stores the Callable model as an attribute"""
+        self.model = model 
+        
     def sample(self, rng: np.random.Generator) -> Any:
-        return self.model(rng) # when asking for a random number, return call the provided model function
+        """when asking for a random number, return call the provided model function"""
+        return self.model(rng) 
 
 class Constant(RandomInput):
 
@@ -29,3 +30,13 @@ class Constant(RandomInput):
     def sample(self,rng: np.random.Generator)->float:
         """Return the constant value, rng is unused"""
         return self.value
+
+class Empirical(RandomInput):
+
+    """Draws randomly from a set/list/tuple of empirical data"""
+    def __init__(self,values: list[float] | tuple[float, ...] | set[float])->None:
+        """ stores the values as a list"""
+        self.values=list(values)
+    def sample(self, rng: np.random.Generator)->float:
+        """Draw one observation"""
+        return float(rng.choice(self.values))

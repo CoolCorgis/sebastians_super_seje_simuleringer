@@ -1,40 +1,27 @@
 from collections.abc import Callable
 import numpy as np
+from .kinds import RandomInput
 
-def propagate(func: Callable, var: list,N_sim: int,seed :int) -> np.ndarray:
-    ''' Function that propagates error using montecarlo method.
-    Args:
-        func: The function that ties your varaibles together to propagete over
-        var: one of the following formats is used for each variable then all placed in a list according to the sequence they are called in func
-            ("normal", mean, sigma) #(str,float,float)
-            ("poisson",mean) #(str,float)
-            ("constant",value) #(str,float)
-            ("empirical", values) #(str,list), values being a list of datapoints to randomly draw from
-            ("uniform", low, high) 
-        N_sim: an integer determining the number of simulated data points for all variables
-        seed: an integer determining the random number generators seed.
+def propagate(function: Callable, inputs: list[RandomInput],N: int, rng: np.random.Generator) -> np.ndarray:
+    '''propagates error using montecarlo method.
+    Args: 
+        function: The function that ties your inputs together to propagete over
+        inputs: takes a list of RandomInput classtypes so we can use their respective .sample functions
+            the inputs are of course to be chronological to the order they are called in the function
+        N: an integer determining the number of simulated data points for all inputs
+        rng: a random number generator from numpy
     Returns:
         A numpy array with the monte carlo simulated datapoints for the functions output
     '''
-    rng = np.random.default_rng(seed) #Number generator
 
-    var_arrays=[] # list to fill with generated arrays
-    for i in var: # loop over different arrays to be generated
-        if i[0]=="normal": # normal distrubution
-            var_arrays.append(rng.normal(i[1],i[2],size=N_sim))
-        elif i[0]=="poisson": #poisson distrubution
-            var_arrays.append(rng.poisson(i[1],size=N_sim))
-        elif i[0]=="constant": #constant distrubution
-            var_arrays.append(np.full(N_sim,i[1]))
-        elif i[0]=="empirical": #empirical values distrubution
-            var_arrays.append(rng.choice(i[1], size=N_sim, replace=True))
-        elif i[0]=="uniform": #uniform distrubtion with random sampling
-            var_arrays.append(rng.uniform(i[1],i[2],size=N_sim))
+    results = [] # an empty list to store our function values
 
-        else:
-            raise ValueError(f"{i[0]} is an Unknown distrubution")
-    return func(*var_arrays)
-        
+    for _ in range(N):
+        values = [input_variable.sample(rng) for input_variable in inputs] #save a list of values, one for each input using its .sample function
+        results.append(function(*values)) #append the corresponding function value to the list
+
+    return np.array(results)
+            
 
 
 
