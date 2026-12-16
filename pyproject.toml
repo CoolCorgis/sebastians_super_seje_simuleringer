@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sebastians_super_seje_simuleringer" 
+version = "0.1.0" # standard for first iteration of projects under development
+description = "Mandatory project for DatF - building a Monte Carlo Uncertainty Propagation Package" # edit
+requires-python = ">=3.10" # indicate to conda/pip what version of python your package is compatible with
+
+authors = [
+    { name = "Sebastian Pasbjerg", email = "qct974@nbi.ku.dk" }, 
+]
